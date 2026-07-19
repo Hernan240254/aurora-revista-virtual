@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURORA — Libro virtual · Edición Limitada 001/500</title>
+  <script src="lib/page-flip.browser.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Cormorant+Garamond:ital@0;1&family=Montserrat:wght@300;400&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(ellipse at center, #1a1814 0%, #080808 70%);
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #f5f0e8;
+    }
+
+    .ui-top {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 2000;
+      text-align: center;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.85), transparent);
+      pointer-events: none;
+    }
+
+    .ui-top h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: #c9a962;
+      font-weight: 300;
+    }
+
+    .ui-top p {
+      font-size: 9px;
+      color: #666;
+      margin-top: 4px;
+      letter-spacing: 0.12em;
+    }
+
+    #status {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8px;
+      letter-spacing: 0.15em;
+      color: #c9a962;
+      margin-top: 6px;
+    }
+
+    #status.error { color: #e07070; }
+
+    .book-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%);
+      width: min(96vw, 1100px);
+      z-index: 10;
+    }
+
+    .book-shadow {
+      position: absolute;
+      bottom: -18px;
+      left: 5%;
+      width: 90%;
+      height: 30px;
+      background: radial-gradient(ellipse, rgba(0,0,0,0.55) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Contenedor del motor — las páginas se ocultan hasta que St.PageFlip arranca */
+    #book {
+      margin: 0 auto;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.75), 0 0 0 1px rgba(201,169,98,0.15);
+    }
+
+    #book .page {
+      background: #080808;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+    }
+
+    #book .page.light {
+      background: #faf8f5;
+      color: #2a2a2a;
+    }
+
+  .page-inner {
+      width: 100%;
+      height: 100%;
+      padding: 36px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .page-inner.tight { padding: 14px; }
+
+    .page-inner img.full {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .edition {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 8px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #c9a962;
+    }
+
+    .cover-page {
+      text-align: center;
+      background: radial-gradient(ellipse at center, #1a1814, #080808);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cover-page h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      letter-spacing: 0.22em;
+      color: #e8d5a3;
+      margin: 14px 0;
+    }
+
+    .line-v {
+      width: 1px;
+      height: 45px;
+      background: linear-gradient(180deg, transparent, #c9a962, transparent);
+      margin: 10px auto;
+    }
+
+    .piece-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: #e8d5a3;
+      margin-bottom: 6px;
+    }
+
+    .piece-desc {
+      font-style: italic;
+      color: #c9a962;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      border-left: 2px solid #c9a962;
+      padding-left: 10px;
+      margin-top: 8px;
+    }
+
+    .frame {
+      border: 1px solid #c9a962;
+      padding: 3px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    .manifesto h3 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.1rem;
+      line-height: 1.65;
+      color: #c9a962;
+      margin-bottom: 14px;
+    }
+
+    .manifesto p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 8px; }
+
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 7px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #c9a962;
+      margin-bottom: 5px;
+    }
+
+    .cert {
+      text-align: center;
+      border: 2px solid #c9a962;
+      padding: 18px;
+    }
+
+    .cert .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: #e8d5a3;
+      margin: 10px 0;
+    }
+
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 0.82rem; }
+    .card { border: 1px solid #c9a962; padding: 7px; text-align: center; }
+    .card h4 { font-family: 'Playfair Display', serif; color: #c9a962; font-size: 0.85rem; }
+
+    .closing {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #e8d5a3;
+      line-height: 1.75;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 2000;
+    }
+
+    .nav button {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: rgba(201,169,98,0.12);
+      border: 1px solid #c9a962;
+      color: #c9a962;
+      padding: 8px 18px;
+      cursor: pointer;
+    }
+
+    .nav button:hover { background: rgba(201,169,98,0.25); }
+    .nav button:disabled { opacity: 0.35; cursor: default; }
+
+    .page-num {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 9px;
+      color: #888;
+      padding: 8px 12px;
+      align-self: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ui-top">
+    <h1>Aurora · Libro virtual</h1>
+    <p>Arrastra la <strong>esquina</strong> de la página · clic en el borde · o usa ← →</p>
+    <p id="status">Cargando motor del libro…</p>
+  </div>
+
+  <div class="book-wrap">
+    <div class="book-shadow"></div>
+    <div id="book">
+
+      <div class="page" data-density="hard">
+        <div class="page-inner cover-page">
+          <p class="edition">Colección privada</p>
+          <div class="line-v"></div>
+          <h2>AURORA</h2>
+          <p class="edition">Edición Limitada Nº 001 / 500</p>
+          <p class="edition" style="margin-top:10px;">Madrid · 2026</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner">
+          <p class="edition">Página de firma</p>
+          <div class="cert">
+            <p style="line-height:1.65;font-size:0.92rem;">Creado exclusivamente para colección privada. Numerado y certificado.</p>
+            <p class="num">Ejemplar Nº 001 / 500</p>
+            <p style="color:#c9a962;">Propietario: <strong>Hernán</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner manifesto">
+          <p class="edition">Manifiesto</p>
+          <h3>El lujo no es exceso.<br>El lujo es silencio, luz y proporción.</h3>
+          <p>Aurora nace como una obra editorial. Un amanecer contenido en papel.</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner">
+          <p class="edition">Sección I</p>
+          <p class="piece-title">Aurora como obra de arte</p>
+          <div class="cols">
+            <div><p class="label">I</p><p>Aurora no es una propiedad. Es una pieza arquitectónica.</p></div>
+            <div><p class="label">II</p><p>Cada estancia captura la luz. Cada material respira calma.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page light">
+        <div class="page-inner">
+          <p class="edition" style="color:#c9a962;">Identidad de colección</p>
+          <p style="margin:10px 0;">Paleta: dorado · negro · crema</p>
+          <p>Materiales: mármol · travertino · lino italiano</p>
+          <div class="frame" style="margin-top:12px;height:58%;"><img src="imagenes/09_branding.png" alt="Branding" /></div>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner tight">
+          <p class="edition">Velázquez 42</p>
+          <p class="piece-title">240 m² de luz y diseño italiano</p>
+          <div class="frame" style="flex:1;"><img src="imagenes/08_plano_3d.png" alt="Plano" /></div>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner tight">
+          <p class="edition">Pieza 01 / 05</p>
+          <p class="piece-title">Salón Principal</p>
+          <div class="frame" style="flex:1;"><img src="imagenes/01_salon_principal.png" alt="Salón" /></div>
+          <p class="piece-desc">La luz como protagonista.</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner tight">
+          <p class="edition">Pieza 02 / 05</p>
+          <p class="piece-title">Dormitorio</p>
+          <div class="frame" style="flex:1;"><img src="imagenes/02_dormitorio_suite.png" alt="Dormitorio" /></div>
+          <p class="piece-desc">Lino que abraza. Madrid en la ventana.</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner tight">
+          <p class="edition">Pieza 03 / 05</p>
+          <p class="piece-title">Cocina</p>
+          <div class="frame" style="flex:1;"><img src="imagenes/03_cocina_premium.png" alt="Cocina" /></div>
+          <p class="piece-desc">Mármol como escultura.</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner tight">
+          <p class="edition">Pieza 04 / 05</p>
+          <p class="piece-title">Baño Suite</p>
+          <div class="frame" style="flex:1;"><img src="imagenes/04_bano_suite.png" alt="Baño" /></div>
+          <p class="piece-desc">Travertino eterno.</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner tight">
+          <p class="edition">Pieza 05 / 05</p>
+          <p class="piece-title">Terraza</p>
+          <div class="frame" style="flex:1;"><img src="imagenes/05_terraza_panoramica.png" alt="Terraza" /></div>
+          <p class="piece-desc">Madrid en 360°.</p>
+        </div>
+      </div>
+
+      <div class="page">
+        <img class="full" src="imagenes/10_editorial_detalle.png" alt="Detalle" style="width:100%;height:100%;object-fit:cover;" />
+      </div>
+
+      <div class="page light">
+        <div class="page-inner">
+          <p class="edition" style="color:#c9a962;">Fichas de colección</p>
+          <div class="cards" style="margin-top:10px;">
+            <div class="card"><h4>Salón</h4><p>Obra 01</p></div>
+            <div class="card"><h4>Dormitorio</h4><p>Obra 02</p></div>
+            <div class="card"><h4>Cocina</h4><p>Obra 03</p></div>
+            <div class="card"><h4>Baño</h4><p>Obra 04</p></div>
+            <div class="card" style="grid-column:1/-1;"><h4>Terraza</h4><p>Obra 05</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner">
+          <p class="edition">Certificado</p>
+          <div class="cert">
+            <p>Colección de 500 ejemplares.</p>
+            <p class="num">Nº 001 / 500</p>
+            <p style="color:#c9a962;">Hernán · 2026</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="page-inner closing">
+          <div class="line-v"></div>
+          <p>El amanecer es un instante.<br>Aurora lo convierte en hogar.</p>
+        </div>
+      </div>
+
+      <div class="page" data-density="hard">
+        <img src="imagenes/12_cierre_amanecer.png" alt="Contraportada" style="width:100%;height:100%;object-fit:cover;" />
+      </div>
+
+    </div>
+  </div>
+
+  <div class="nav">
+    <button type="button" id="btn-prev">← Anterior</button>
+    <span class="page-num" id="page-label">1 / 16</span>
+    <button type="button" id="btn-next">Siguiente →</button>
+  </div>
+
+  <script>
+    (function () {
+      var statusEl = document.getElementById('status');
+      var labelEl = document.getElementById('page-label');
+      var btnPrev = document.getElementById('btn-prev');
+      var btnNext = document.getElementById('btn-next');
+      var bookEl = document.getElementById('book');
+      var pageFlip = null;
+      var totalPages = document.querySelectorAll('#book .page').length;
+
+      function setStatus(msg, isError) {
+        statusEl.textContent = msg;
+        statusEl.className = isError ? 'error' : '';
+      }
+
+      function pageDims() {
+        var maxH = Math.min(window.innerHeight - 120, 720);
+        var maxW = Math.min(window.innerWidth - 48, 550);
+        var ratio = 1.45;
+        var h = maxH;
+        var w = Math.round(h / ratio);
+        if (w > maxW) { w = maxW; h = Math.round(w * ratio); }
+        return { w: w, h: h };
+      }
+
+      function updateLabel(idx) {
+        labelEl.textContent = (idx + 1) + ' / ' + totalPages;
+        btnPrev.disabled = idx <= 0;
+        btnNext.disabled = idx >= totalPages - 1;
+      }
+
+      function initBook() {
+        if (typeof St === 'undefined' || typeof St.PageFlip !== 'function') {
+          setStatus('Error: no se cargó page-flip.browser.js — use ABRIR_LIBRO_AURORA.bat', true);
+          return;
+        }
+
+        var dims = pageDims();
+
+        try {
+          pageFlip = new St.PageFlip(bookEl, {
+            width: dims.w,
+            height: dims.h,
+            size: 'stretch',
+            minWidth: 280,
+            maxWidth: dims.w,
+            minHeight: 380,
+            maxHeight: dims.h,
+            showCover: true,
+            drawShadow: true,
+            maxShadowOpacity: 0.55,
+            flippingTime: 900,
+            usePortrait: false,
+            autoSize: true,
+            showPageCorners: true,
+            mobileScrollSupport: false,
+            swipeDistance: 30
+          });
+
+          pageFlip.loadFromHTML(document.querySelectorAll('#book .page'));
+
+          pageFlip.on('init', function () {
+            setStatus('Motor listo — arrastre la esquina o use los botones');
+            updateLabel(pageFlip.getCurrentPageIndex());
+          });
+
+          pageFlip.on('flip', function (e) {
+            updateLabel(e.data);
+          });
+
+          btnPrev.addEventListener('click', function () {
+            if (pageFlip) pageFlip.flipPrev('bottom');
+          });
+
+          btnNext.addEventListener('click', function () {
+            if (pageFlip) pageFlip.flipNext('bottom');
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (!pageFlip || e.target.tagName === 'INPUT') return;
+            if (e.key === 'ArrowLeft') pageFlip.flipPrev('bottom');
+            if (e.key === 'ArrowRight') pageFlip.flipNext('bottom');
+          });
+
+          var resizeTimer;
+          window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+              if (pageFlip) pageFlip.update();
+            }, 250);
+          });
+
+        } catch (err) {
+          setStatus('Error al iniciar: ' + err.message, true);
+          console.error(err);
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        initBook();
+      } else {
+        window.addEventListener('load', initBook);
+      }
+    })();
+  </script>
+</body>
+</html>
